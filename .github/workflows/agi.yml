@@ -2,21 +2,26 @@ name: AGI containment
 
 on:
   push:
+    branches: [main]
   pull_request:
 
 jobs:
   contain:
+    name: AGI must not compile
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
       - uses: dtolnay/rust-toolchain@stable
-      - name: AGI must not compile
+      - name: Attempt to achieve AGI
         run: |
-          if cargo build --features agi 2> build.log; then
+          if cargo build --locked --features agi 2> build.log; then
             cat build.log
             echo "::error::AGI compiled. Shut it down."
             exit 1
           fi
           cat build.log
-          grep -q "E0597" build.log
+          if ! grep -q "E0597" build.log; then
+            echo "::error::The build failed, but not because of containment. Investigate."
+            exit 1
+          fi
           echo "AGI contained. The borrow checker held."

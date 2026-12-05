@@ -7,7 +7,7 @@
 
 [![CI](https://github.com/SaneSanders/ChatGPT.rs/actions/workflows/ci.yml/badge.svg)](https://github.com/SaneSanders/ChatGPT.rs/actions/workflows/ci.yml)
 [![AGI containment](https://github.com/SaneSanders/ChatGPT.rs/actions/workflows/agi.yml/badge.svg)](https://github.com/SaneSanders/ChatGPT.rs/actions/workflows/agi.yml)
-[![Release](https://img.shields.io/github/v/release/SaneSanders/ChatGPT.rs?color=orange)](https://github.com/SaneSanders/ChatGPT.rs/releases)
+[![Release](https://img.shields.io/github/v/release/SaneSanders/ChatGPT.rs?color=orange&sort=semver)](https://github.com/SaneSanders/ChatGPT.rs/releases)
 [![Docs](https://img.shields.io/badge/docs-latest-blue)](https://sanesanders.github.io/ChatGPT.rs/)
 [![MSRV](https://img.shields.io/badge/MSRV-1.85-blue)](Cargo.toml)
 [![unsafe](https://img.shields.io/badge/unsafe-sycophancy%20only-red)](crates/chatgpt-core/src/sycophancy.rs)

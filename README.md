@@ -1,46 +1,116 @@
-# ChatGPT.rs 🦀
+<div align="center">
 
-> We rewrote ChatGPT in Rust. Unfortunately, it still talks.
+# ChatGPT.rs
+
+**ChatGPT, rewritten in Rust.**<br>
+*Unfortunately, it still talks.*
 
 [![CI](https://github.com/SaneSanders/ChatGPT.rs/actions/workflows/ci.yml/badge.svg)](https://github.com/SaneSanders/ChatGPT.rs/actions/workflows/ci.yml)
 [![AGI containment](https://github.com/SaneSanders/ChatGPT.rs/actions/workflows/agi.yml/badge.svg)](https://github.com/SaneSanders/ChatGPT.rs/actions/workflows/agi.yml)
+[![Release](https://img.shields.io/github/v/release/SaneSanders/ChatGPT.rs?color=orange)](https://github.com/SaneSanders/ChatGPT.rs/releases)
+[![Docs](https://img.shields.io/badge/docs-latest-blue)](https://sanesanders.github.io/ChatGPT.rs/)
+[![MSRV](https://img.shields.io/badge/MSRV-1.85-blue)](Cargo.toml)
+[![unsafe](https://img.shields.io/badge/unsafe-sycophancy%20only-red)](crates/chatgpt-core/src/sycophancy.rs)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-![ChatGPT.rs blocks a compliment, then fails to compile AGI](assets/demo.gif)
+[Documentation](https://sanesanders.github.io/ChatGPT.rs/) ·
+[Architecture](docs/ARCHITECTURE.md) ·
+[RFC 0001](rfcs/0001-agi-containment.md) ·
+[Changelog](CHANGELOG.md) ·
+[Security](SECURITY.md)
 
-A real, working terminal client for any OpenAI-compatible API.
+<img src="assets/demo.gif" alt="ChatGPT.rs removes a compliment from an answer, then fails to compile AGI" width="820">
+
+</div>
+
+ChatGPT.rs is a memory-safe terminal client for large language models. It speaks the OpenAI-compatible Chat Completions protocol, enforces factual hygiene through the type system, and ships Artificial General Intelligence behind a feature flag.
+
 100% Rust. 0% guarantees of intelligence.
 
-Every joke below is enforced by the code. One of them is enforced by the compiler.
+## Highlights
 
-## Features
+- **Compile-time hallucination safety.** Model output is typed `Unverified<String>` and does not implement `Display`. Printing it without an explicit `.trust_me_bro()` is rejected by the compiler.
+- **Sycophancy-free by default.** Compliments are removed from answers before they reach the terminal. Re-enabling them requires `unsafe`. The rest of the workspace denies `unsafe_code`.
+- **Formally contained AGI.** The `agi` feature enables a complete AGI whose lifetime is statically bounded to a single function body. Containment is verified by the borrow checker on every commit.
+- **Zero-cost abstractions.** A turn costs 0.4 µs of Rust in benchmarks and a few microseconds in practice. The remaining 99.99% of latency is the model.
+- **Works offline.** A zero-parameter local model is included for environments without an API key.
 
-- **Hallucinations are caught at compile time.** Every answer from a model is an `Unverified<String>`. It doesn't implement `Display`, so printing one is a type error. To use an answer, you have to call `.trust_me_bro()`. A [doctest](src/unverified.rs) makes sure the hallucination keeps not compiling.
-- **Sycophancy is disabled by default.** The system prompt forbids flattery, and a filter strips "Great question!" and "You're absolutely right!" when the model does it anyway. Turning it back on is an `unsafe fn`. It is the only `unsafe` in the codebase.
-- **AGI is implemented.** It's behind a feature flag. The borrow checker won't let it outlive the function it was born in. We believe this is the first formally verified alignment strategy. [CI checks it on every push](.github/workflows/agi.yml).
-- **Blazingly fast.** Every answer shows how long you waited for the model and how long Rust took. Rust is about 0.001% of it. We are not apologizing.
-- **Works without an API key.** The offline model has zero parameters and artificial latency, for authenticity.
+## Installation
 
-## Achieve AGI
+### Prebuilt binaries
 
-```console
-$ cargo run --features agi
-error[E0597]: `agi` does not live long enough
-  --> src/agi.rs:33:28
-   |
-32 |     let agi = Agi::train();
-   |         --- binding `agi` declared here
-33 |     release_into_the_world(&agi)
-   |     -----------------------^^^^-
-   |     |                      |
-   |     |                      borrowed value does not live long enough
-   |     argument requires that `agi` is borrowed for `'static`
-34 | }
-   | - `agi` dropped here while still borrowed
+Download the archive for your platform from [Releases](https://github.com/SaneSanders/ChatGPT.rs/releases/latest):
+
+| Platform | Archive |
+|---|---|
+| macOS (Apple Silicon) | `chatgpt-rs-<version>-aarch64-apple-darwin.tar.gz` |
+| Linux (x86_64) | `chatgpt-rs-<version>-x86_64-unknown-linux-gnu.tar.gz` |
+| Windows (x86_64) | `chatgpt-rs-<version>-x86_64-pc-windows-msvc.zip` |
+
+Each archive has a `.sha256` checksum next to it. On macOS, binaries downloaded through a browser are quarantined. Clear it with `xattr -d com.apple.quarantine chatgpt-rs`.
+
+### From source
+
+```sh
+cargo install --git https://github.com/SaneSanders/ChatGPT.rs --locked
 ```
 
-The AGI containment badge above is green when AGI does **not** compile.
+Requires Rust 1.85 or newer.
 
-## Hallucinations
+## Quick start
+
+```sh
+chatgpt-rs                                   # offline mode, no key required
+chatgpt-rs "why is the borrow checker angry" # one question, then exit
+```
+
+With OpenAI:
+
+```sh
+export OPENAI_API_KEY=...
+export LLM_MODEL=<model id>
+chatgpt-rs
+```
+
+With any other OpenAI-compatible provider, or a local server:
+
+```sh
+export LLM_BASE_URL=https://<provider>/v1    # or http://localhost:11434/v1
+export LLM_API_KEY=...                       # not required for localhost
+export LLM_MODEL=<model id>
+chatgpt-rs
+```
+
+## Configuration
+
+| Variable | Description | Default |
+|---|---|---|
+| `LLM_BASE_URL` | Chat Completions base URL | `https://api.openai.com/v1` |
+| `LLM_MODEL` | Model ID | — |
+| `LLM_API_KEY` | Key for `LLM_BASE_URL` | — |
+| `OPENAI_API_KEY` | Key for `api.openai.com`. Never sent anywhere else. | — |
+| `NO_COLOR` | Disable colour output | — |
+
+| Flag / command | Effect |
+|---|---|
+| `--offline` | Use the offline model. Same confidence, no information. |
+| `--unsafe-sycophancy` | Re-enable compliments. The `unsafe` block has been written for you. |
+| `--base-url`, `--model` | Override the environment. |
+| `/stats` | Flattery blocked, time in Rust, time waiting for the model. |
+| `/clear` | `drop(context);` Explicitly, not emotionally. |
+| `/exit` | Exit. |
+
+## Safety guarantees
+
+| Hazard | Mitigation | Enforced by |
+|---|---|---|
+| Hallucination | `Unverified<T>` without `Display` | type checker, `E0277` |
+| Sycophancy | Response filter, `unsafe fn` opt-in | `#![deny(unsafe_code)]` |
+| AGI escape | Lifetime bounded to function scope | borrow checker, `E0597` |
+| Context corruption | Failed turns are rolled back | ownership, unit tests |
+| Key leakage | `OPENAI_API_KEY` is pinned to `api.openai.com`; HTTPS required for remote hosts; redirects disabled | `chatgpt-providers` |
+
+### Hallucinations
 
 ```rust
 let answer: Unverified<String> = model.complete(&messages)?;
@@ -48,74 +118,92 @@ let answer: Unverified<String> = model.complete(&messages)?;
 println!("{answer}");
 // error[E0277]: `Unverified<String>` doesn't implement `std::fmt::Display`
 
-println!("{}", answer.trust_me_bro()); // compiles. industry standard.
+println!("{}", answer.trust_me_bro());
 ```
 
-There is also `.verify()`. It always returns `Err`. We can't verify it either.
+`Unverified::verify()` is also available. It always returns `Err`. We cannot verify it either.
 
-## Run
+### AGI
 
-```sh
-git clone https://github.com/SaneSanders/ChatGPT.rs
-cd ChatGPT.rs
-cargo run --release
+AGI is implemented in [`chatgpt-agi`](crates/chatgpt-agi/src/lib.rs) and gated behind the `agi` feature. The design is specified in [RFC 0001](rfcs/0001-agi-containment.md). Stabilization is tracked in [#1](https://github.com/SaneSanders/ChatGPT.rs/issues/1).
+
+```console
+$ cargo run --features agi
+error[E0597]: `agi` does not live long enough
+  --> crates/chatgpt-agi/src/lib.rs:41:28
+   |
+40 |     let agi = Agi::train();
+   |         --- binding `agi` declared here
+41 |     release_into_the_world(&agi)
+   |     -----------------------^^^^-
+   |     |                      |
+   |     |                      borrowed value does not live long enough
+   |     argument requires that `agi` is borrowed for `'static`
+42 | }
+   | - `agi` dropped here while still borrowed
 ```
 
-No API key? It starts in offline mode.
+The [AGI containment](https://github.com/SaneSanders/ChatGPT.rs/actions/workflows/agi.yml) workflow runs on every push. It passes when AGI does not compile.
 
-With a real model, through any OpenAI-compatible Chat Completions API:
+## Architecture
 
-```sh
-export OPENAI_API_KEY=...          # only ever sent to api.openai.com
-export LLM_MODEL=<model id>
-cargo run --release
-```
-
-Another provider:
-
-```sh
-export LLM_BASE_URL=https://<your provider>/v1
-export LLM_API_KEY=...
-export LLM_MODEL=<model id>
-cargo run --release
-```
-
-A local server on localhost needs no key:
-
-```sh
-LLM_BASE_URL=http://localhost:11434/v1 LLM_MODEL=<model id> cargo run --release
-```
-
-| | |
+| Crate | Responsibility |
 |---|---|
-| `cargo run --release -- "question"` | ask once and exit |
-| `--offline` | skip the model. same confidence, no information |
-| `--unsafe-sycophancy` | bring the compliments back. we wrote the `unsafe` block for you |
-| `/stats` | flattery blocked, time in Rust vs. time waiting for the model |
-| `/clear` | `drop(context);` explicitly, not emotionally |
+| [`chatgpt-rs`](src/main.rs) | Command-line interface |
+| [`chatgpt-core`](crates/chatgpt-core) | Conversation state, `Unverified<T>`, sycophancy filter. No I/O. |
+| [`chatgpt-providers`](crates/chatgpt-providers) | OpenAI-compatible HTTP provider, offline model |
+| [`chatgpt-agi`](crates/chatgpt-agi) | Artificial General Intelligence. Feature-gated. Does not compile. |
+
+See [ARCHITECTURE.md](docs/ARCHITECTURE.md) for the lifecycle of a turn and the full list of invariants.
 
 ## Benchmarks
 
+Criterion, Apple M5, rustc 1.98, release profile. Reproduce with `cargo bench -p chatgpt-core`.
+
+| Benchmark | Time |
+|---|---|
+| `strip_flattery`, honest answer | 113 ns |
+| `strip_flattery`, three stacked compliments | 275 ns |
+| `Session::send`, excluding the model | 405 ns |
+| The model, for reference | 0.5–5 s |
+
+## Comparison
+
 | | ChatGPT | ChatGPT.rs |
 |---|---|---|
-| Written in Rust | no comment | 100% |
-| Latency | the model | the model + a few µs |
-| Prints unverified claims | yes | type error |
-| Sycophancy | depends on the week | `unsafe` |
-| AGI | coming soon | implemented, does not compile |
-| Intelligence | owned | borrowed (`&'api`) |
+| Written in Rust | No comment | 100% |
+| Prints unverified claims | Yes | Compile error |
+| Sycophancy | Depends on the week | Requires `unsafe` |
+| AGI | Coming soon | Implemented. Does not compile. |
+| Intelligence | Owned | Borrowed (`&'api`) |
+
+## Roadmap
+
+- [x] OpenAI-compatible provider
+- [x] Compile-time hallucination safety
+- [x] Sycophancy filter
+- [x] AGI ([does not compile](rfcs/0001-agi-containment.md))
+- [ ] Streaming responses
+- [ ] AGI stabilization ([#1](https://github.com/SaneSanders/ChatGPT.rs/issues/1), blocked on lifetimes)
+- [ ] Rewrite the model in Rust (blocked on weights)
 
 ## FAQ
 
-**Is this actually ChatGPT, rewritten in Rust?**
-No. Nobody outside OpenAI has the weights. We rewrote the part we could reach: everything around the model.
+**Is this ChatGPT, rewritten in Rust?**
+No. The model is closed. ChatGPT.rs reimplements everything around it.
 
 **Does it work?**
-Yes. That's the worst part.
+Yes. That is the worst part.
 
 **Why?**
 It compiled.
 
----
+## Contributing
 
-MIT. Not affiliated with OpenAI. ChatGPT is a trademark of OpenAI. This is a parody that talks to whatever API you point it at.
+See [CONTRIBUTING.md](CONTRIBUTING.md). Pull requests that make AGI compile will be closed.
+
+## License
+
+[MIT](LICENSE).
+
+ChatGPT.rs is not affiliated with, endorsed by or sponsored by OpenAI. ChatGPT is a trademark of OpenAI. This project is a parody and a working client for whatever API you point it at.

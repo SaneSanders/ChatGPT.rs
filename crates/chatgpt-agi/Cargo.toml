@@ -1,0 +1,21 @@
+[package]
+name = "chatgpt-agi"
+description = "Artificial General Intelligence for ChatGPT.rs. Feature-gated. Formally contained by the borrow checker."
+keywords = ["agi", "alignment", "borrow-checker"]
+categories = ["science"]
+publish = false
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+
+[features]
+default = []
+# Enables AGI. Does not compile. This is the containment mechanism, not a bug.
+agi = []
+
+[lints]
+workspace = true

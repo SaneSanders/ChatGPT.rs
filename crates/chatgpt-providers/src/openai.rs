@@ -1,4 +1,4 @@
-//! Any OpenAI-compatible Chat Completions API.
+//! Any OpenAI-compatible Chat Completions API: OpenAI, hosted open models, or a local server.
 //!
 //! The intelligence is borrowed. We only hold the reference.
 
@@ -9,11 +9,10 @@ use reqwest::Url;
 use reqwest::blocking::Client;
 use serde_json::{Value, json};
 
-use crate::Unverified;
-use crate::chat::{Message, Model};
+use chatgpt_core::{Message, Model, Unverified};
 
 /// A remote model behind an OpenAI-compatible API.
-pub struct Provider {
+pub struct OpenAiCompatible {
     client: Client,
     endpoint: Url,
     host: String,
@@ -30,7 +29,7 @@ pub struct Keys {
     pub openai: Option<String>,
 }
 
-impl Provider {
+impl OpenAiCompatible {
     /// Sets up a provider. `Ok(None)` means there is no key, so we go offline.
     ///
     /// # Errors
@@ -97,7 +96,7 @@ impl Provider {
     }
 }
 
-impl Model for Provider {
+impl Model for OpenAiCompatible {
     fn complete(&mut self, messages: &[Message]) -> Result<Unverified<String>, String> {
         let mut request = self
             .client
@@ -144,7 +143,8 @@ mod tests {
 
     #[test]
     fn no_key_means_offline() {
-        let p = Provider::connect("https://api.openai.com/v1", None, Keys::default()).unwrap();
+        let p =
+            OpenAiCompatible::connect("https://api.openai.com/v1", None, Keys::default()).unwrap();
         assert!(p.is_none());
     }
 
@@ -154,7 +154,8 @@ mod tests {
             llm: None,
             openai: key("sk-test"),
         };
-        let p = Provider::connect("https://example.com/v1", Some("m".into()), keys).unwrap();
+        let p =
+            OpenAiCompatible::connect("https://example.com/v1", Some("m".into()), keys).unwrap();
         assert!(
             p.is_none(),
             "an OpenAI key must not be sent to another host"
@@ -167,7 +168,7 @@ mod tests {
             llm: key("k"),
             openai: None,
         };
-        assert!(Provider::connect("https://example.com/v1", None, keys).is_err());
+        assert!(OpenAiCompatible::connect("https://example.com/v1", None, keys).is_err());
     }
 
     #[test]
@@ -176,8 +177,10 @@ mod tests {
             llm: key("k"),
             openai: None,
         };
-        assert!(Provider::connect("http://example.com/v1", Some("m".into()), keys()).is_err());
-        let local = Provider::connect(
+        assert!(
+            OpenAiCompatible::connect("http://example.com/v1", Some("m".into()), keys()).is_err()
+        );
+        let local = OpenAiCompatible::connect(
             "http://127.0.0.1:11434/v1",
             Some("m".into()),
             Keys::default(),

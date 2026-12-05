@@ -32,6 +32,7 @@ impl Personality {
     ///
     /// The caller must be emotionally prepared to hear "What a great question!"
     /// and must not make any decisions based on it.
+    #[allow(unsafe_code)] // The only unsafe in the workspace. Keep it that way.
     pub unsafe fn enable_sycophancy(&mut self) {
         self.sycophancy = true;
     }
@@ -254,7 +255,10 @@ mod tests {
         let mut personality = Personality::default();
         assert!(!personality.sycophancy());
         // SAFETY: this is a test. Nobody's feelings are involved.
-        unsafe { personality.enable_sycophancy() };
+        #[allow(unsafe_code)]
+        unsafe {
+            personality.enable_sycophancy()
+        };
         assert!(personality.sycophancy());
         assert!(personality.system_prompt().contains(UNSAFE_MARKER));
     }

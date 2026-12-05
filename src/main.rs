@@ -1,11 +1,16 @@
+//! `chatgpt-rs`: the command-line interface.
+//!
+//! ChatGPT, rewritten in Rust. Unfortunately, it still talks.
+
 use std::env;
 use std::io::{self, BufRead, IsTerminal, Write};
 use std::process::ExitCode;
 
-use chatgpt_rs::chat::{Model, Session, Turn, human, rust_share};
-use chatgpt_rs::offline::Offline;
-use chatgpt_rs::provider::{Keys, Provider};
-use chatgpt_rs::sycophancy::Personality;
+use chatgpt_core::chat::{human, rust_share};
+use chatgpt_core::sycophancy::Personality;
+use chatgpt_core::{Model, Session, Turn};
+use chatgpt_providers::offline::Offline;
+use chatgpt_providers::openai::{Keys, OpenAiCompatible};
 use clap::Parser;
 
 /// ChatGPT, rewritten in Rust. Unfortunately, it still talks.
@@ -43,7 +48,10 @@ fn main() -> ExitCode {
     let mut personality = Personality::default();
     if args.unsafe_sycophancy {
         // SAFETY: the user typed --unsafe-sycophancy with their own hands.
-        unsafe { personality.enable_sycophancy() };
+        #[allow(unsafe_code)]
+        unsafe {
+            personality.enable_sycophancy()
+        };
     }
 
     let (model, mode) = match pick_model(&args) {
@@ -86,7 +94,7 @@ fn pick_model(args: &Args) -> Result<(Box<dyn Model>, String), String> {
         openai: env_var("OPENAI_API_KEY"),
     };
     Ok(
-        match Provider::connect(&args.base_url, args.model.clone(), keys)? {
+        match OpenAiCompatible::connect(&args.base_url, args.model.clone(), keys)? {
             Some(provider) => {
                 let mode = format!(
                     "live · {} · intelligence borrowed from the API",
@@ -246,5 +254,6 @@ impl Ui {
             human(stats.rust_time),
             rust_share(stats)
         );
+        println!("  AGI                {}", chatgpt_agi::STATUS);
     }
 }

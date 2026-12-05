@@ -11,19 +11,25 @@ use crate::sycophancy::{Personality, strip_flattery};
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Role {
+    /// Instructions the user never sees.
     System,
+    /// The human. Probably.
     User,
+    /// The model. Unverified.
     Assistant,
 }
 
 /// One message in the context window.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Message {
+    /// Who said it.
     pub role: Role,
+    /// What was said.
     pub content: String,
 }
 
 impl Message {
+    /// Creates a message.
     pub fn new(role: Role, content: impl Into<String>) -> Self {
         Self {
             role,
@@ -58,9 +64,13 @@ pub struct Turn {
 /// Running totals for `/stats`.
 #[derive(Debug, Default, Clone)]
 pub struct Stats {
+    /// Completed turns.
     pub turns: u32,
+    /// Compliments removed from answers.
     pub flattery_blocked: u32,
+    /// Total time spent waiting for the model.
     pub model_time: Duration,
+    /// Total time spent in Rust.
     pub rust_time: Duration,
 }
 
@@ -73,6 +83,7 @@ pub struct Session {
 }
 
 impl Session {
+    /// Starts a conversation with an empty context.
     pub fn new(model: Box<dyn Model>, personality: Personality) -> Self {
         let history = vec![Message::new(Role::System, personality.system_prompt())];
         Self {
@@ -139,6 +150,7 @@ impl Session {
         self.history.len() - 1
     }
 
+    /// Running totals for this session.
     pub fn stats(&self) -> &Stats {
         &self.stats
     }
@@ -212,7 +224,10 @@ mod tests {
     fn unsafe_sycophancy_lets_compliments_through() {
         let mut personality = Personality::default();
         // SAFETY: the test is emotionally prepared.
-        unsafe { personality.enable_sycophancy() };
+        #[allow(unsafe_code)]
+        unsafe {
+            personality.enable_sycophancy()
+        };
         let mut s = Session::new(
             Box::new(Scripted(vec![Ok("Great question! Yes.")])),
             personality,

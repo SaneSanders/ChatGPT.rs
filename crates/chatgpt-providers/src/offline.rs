@@ -6,9 +6,8 @@
 use std::thread;
 use std::time::Duration;
 
-use crate::Unverified;
-use crate::chat::{Message, Model, Role};
-use crate::sycophancy::UNSAFE_MARKER;
+use chatgpt_core::sycophancy::UNSAFE_MARKER;
+use chatgpt_core::{Message, Model, Role, Unverified};
 
 /// A model that needs no API key and knows nothing.
 pub struct Offline {
@@ -145,7 +144,7 @@ fn fnv1a(text: &str) -> u64 {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::sycophancy::Personality;
+    use chatgpt_core::sycophancy::Personality;
 
     fn ask(prompt: &str) -> String {
         let messages = [
@@ -178,7 +177,10 @@ mod tests {
     fn unsafe_mode_adds_praise() {
         let mut personality = Personality::default();
         // SAFETY: offline flattery only. No real egos were inflated.
-        unsafe { personality.enable_sycophancy() };
+        #[allow(unsafe_code)]
+        unsafe {
+            personality.enable_sycophancy()
+        };
         let messages = [
             Message::new(Role::System, personality.system_prompt()),
             Message::new(Role::User, "hello"),

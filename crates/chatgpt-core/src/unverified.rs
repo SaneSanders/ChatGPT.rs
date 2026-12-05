@@ -5,7 +5,7 @@
 //! accident is a type error:
 //!
 //! ```compile_fail
-//! # use chatgpt_rs::Unverified;
+//! # use chatgpt_core::Unverified;
 //! let answer = Unverified::new(String::from("The Eiffel Tower is in Berlin."));
 //! println!("{answer}"); // error[E0277]: `Unverified<String>` doesn't implement `std::fmt::Display`
 //! ```
@@ -13,7 +13,7 @@
 //! To use an answer anyway, you have to say it out loud:
 //!
 //! ```
-//! # use chatgpt_rs::Unverified;
+//! # use chatgpt_core::Unverified;
 //! let answer = Unverified::new(String::from("The Eiffel Tower is in Paris."));
 //! println!("{}", answer.trust_me_bro());
 //! ```

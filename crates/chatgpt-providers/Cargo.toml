@@ -1,0 +1,21 @@
+[package]
+name = "chatgpt-providers"
+description = "Model providers for ChatGPT.rs: any OpenAI-compatible API, plus a zero-parameter offline model."
+keywords = ["llm", "openai", "chat-completions", "offline"]
+categories = ["api-bindings"]
+publish = false
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+
+[dependencies]
+chatgpt-core.workspace = true
+reqwest.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,33 @@
+[package]
+name = "chatgpt-rs"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+license = "MIT"
+description = "ChatGPT, rewritten in Rust. Unfortunately, it still talks."
+repository = "https://github.com/SaneSanders/ChatGPT.rs"
+readme = "README.md"
+publish = false
+
+[lib]
+name = "chatgpt_rs"
+
+[[bin]]
+name = "chatgpt-rs"
+path = "src/main.rs"
+
+[features]
+default = []
+# Artificial General Intelligence. Fully implemented. Does not compile.
+agi = []
+
+[dependencies]
+clap = { version = "4", features = ["derive", "env"] }
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "json", "rustls-tls"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
